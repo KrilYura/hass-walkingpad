@@ -73,6 +73,11 @@
                 "name": "Connection status"
             }
         },
+        "button": {
+            "walkingpad_update_sensors": {
+                "name": "Update sensors"
+            }
+        },
         "sensor": {
             "walkingpad_current_speed": {
                 "name": "Current speed"

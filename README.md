@@ -15,6 +15,7 @@ For FTMS / newer KingSmith protocols, see also [mcdax/hass-walkingpad](https://g
 Platform | Description
 -- | --
 `binary_sensor` | **Connection status** — whether Home Assistant currently holds the BLE link.
+`button` | **Update sensors** — press to request an immediate status refresh.
 `sensor` | WalkingPad usage metrics (distance, steps, duration, speed, state, mode).
 `select` | **Connection mode** (`polling` / `persistent` / `passive`).
 `number` | **Update interval** (seconds), plus optional speed control in manual mode (when HA remote control is enabled).

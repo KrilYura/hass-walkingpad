@@ -8,6 +8,10 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Update sensors** button to trigger an immediate status refresh
+
 ## [0.4.2-yk] - 2026-11-27
 
 ### Changed

@@ -45,6 +45,7 @@ def install_ha_stubs() -> None:
 
     class Platform(str, Enum):
         BINARY_SENSOR = "binary_sensor"
+        BUTTON = "button"
         SENSOR = "sensor"
         SWITCH = "switch"
         NUMBER = "number"
@@ -157,7 +158,7 @@ def install_ha_stubs() -> None:
     components.bluetooth = bluetooth
 
     # Platform stubs used only if those modules are imported.
-    for name in ("binary_sensor", "sensor", "switch", "number", "select"):
+    for name in ("binary_sensor", "button", "sensor", "switch", "number", "select"):
         mod = types.ModuleType(f"homeassistant.components.{name}")
         if name == "binary_sensor":
             class BinarySensorDeviceClass(str, Enum):
@@ -168,6 +169,11 @@ def install_ha_stubs() -> None:
 
             mod.BinarySensorDeviceClass = BinarySensorDeviceClass
             mod.BinarySensorEntity = BinarySensorEntity
+        elif name == "button":
+            class ButtonEntity:
+                """Stub button entity."""
+
+            mod.ButtonEntity = ButtonEntity
         sys.modules[f"homeassistant.components.{name}"] = mod
         setattr(components, name, mod)
 
