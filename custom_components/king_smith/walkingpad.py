@@ -126,10 +126,16 @@ class WalkingPad:
         self._ble_device = ble_device
 
     def is_currently_visible(self) -> bool:
-        """Return True if scanners currently see the WalkingPad advertising."""
-        return bluetooth.async_address_present(
+        """Return True if a connectable scanner currently sees the WalkingPad.
+
+        Prefer scanner discovery over ``async_address_present``: the latter stays
+        true for stale connectable-history entries (often several minutes after the
+        last advertisement), which leads to long failed connect attempts.
+        """
+        scanner_devices = bluetooth.async_scanner_devices_by_address(
             self._hass, self._address, connectable=True
         )
+        return bool(scanner_devices)
 
     def _resolve_ble_device(self) -> BLEDevice | None:
         """Refresh the BLE device from Home Assistant's Bluetooth cache."""

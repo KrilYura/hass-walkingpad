@@ -9,6 +9,7 @@ from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .const import (
@@ -217,6 +218,14 @@ class WalkingPadCoordinator(DataUpdateCoordinator[WalkingPadStatus]):
                 return await self._async_fall_back_to_polling(
                     "WalkingPad status update timed out"
                 )
+            return self._offline_status()
+        except HomeAssistantError as err:
+            # Expected when the pad is off / out of range after a visibility race.
+            _LOGGER.debug("WalkingPad status update skipped: %s", err)
+            with contextlib.suppress(Exception):
+                await self.walkingpad_device.disconnect()
+            if self.connection_mode == ConnectionMode.PERSISTENT:
+                return await self._async_fall_back_to_polling(str(err))
             return self._offline_status()
         except Exception:  # pylint: disable=broad-except
             _LOGGER.warning("WalkingPad status update failed", exc_info=True)

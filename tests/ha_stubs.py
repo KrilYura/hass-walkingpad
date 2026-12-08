@@ -147,6 +147,9 @@ def install_ha_stubs() -> None:
 
     bluetooth = types.ModuleType("homeassistant.components.bluetooth")
     bluetooth.async_address_present = MagicMock(return_value=True)
+    bluetooth.async_scanner_devices_by_address = MagicMock(
+        return_value=[MagicMock()]
+    )
     bluetooth.async_ble_device_from_address = MagicMock(return_value=MagicMock())
     bluetooth.async_scanner_count = MagicMock(return_value=1)
     bluetooth.async_register_callback = MagicMock(return_value=lambda: None)

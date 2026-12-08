@@ -8,6 +8,13 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.4-yk] - 2026-12-08
+
+### Fixed
+
+- treat the pad as offline when no scanner currently sees it (ignore stale BLE connectable history that caused repeated failed connects)
+- log expected connect failures at debug instead of warning with a full traceback
+
 ## [0.4.3-yk] - 2026-12-08
 
 ### Added

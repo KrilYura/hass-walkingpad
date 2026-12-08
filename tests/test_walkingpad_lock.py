@@ -24,8 +24,8 @@ def walkingpad() -> WalkingPad:
             "custom_components.king_smith.walkingpad.Controller"
         ) as controller_cls,
         patch(
-            "custom_components.king_smith.walkingpad.bluetooth.async_address_present",
-            return_value=True,
+            "custom_components.king_smith.walkingpad.bluetooth.async_scanner_devices_by_address",
+            return_value=[MagicMock()],
         ),
         patch(
             "custom_components.king_smith.walkingpad.bluetooth.async_ble_device_from_address",
@@ -104,6 +104,28 @@ async def test_command_raises_when_connect_fails(walkingpad: WalkingPad) -> None
         pytest.raises(HomeAssistantError),
     ):
         await walkingpad.stop_belt()
+
+
+def test_is_currently_visible_requires_active_scanner(
+    walkingpad: WalkingPad,
+) -> None:
+    """Stale connectable history alone must not count as visible."""
+    with patch(
+        "custom_components.king_smith.walkingpad.bluetooth.async_scanner_devices_by_address",
+        return_value=[],
+    ) as scanner_devices:
+        assert walkingpad.is_currently_visible() is False
+        scanner_devices.assert_called_once_with(
+            walkingpad._hass,  # noqa: SLF001
+            walkingpad.mac,
+            connectable=True,
+        )
+
+    with patch(
+        "custom_components.king_smith.walkingpad.bluetooth.async_scanner_devices_by_address",
+        return_value=[MagicMock()],
+    ):
+        assert walkingpad.is_currently_visible() is True
 
 
 @pytest.mark.asyncio
