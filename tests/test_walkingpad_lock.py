@@ -20,9 +20,7 @@ def walkingpad() -> WalkingPad:
     """Create a WalkingPad with a mocked controller and visible BLE device."""
     hass = MagicMock()
     with (
-        patch(
-            "custom_components.king_smith.walkingpad.Controller"
-        ) as controller_cls,
+        patch("custom_components.king_smith.walkingpad.Controller") as controller_cls,
         patch(
             "custom_components.king_smith.walkingpad.bluetooth.async_scanner_devices_by_address",
             return_value=[MagicMock()],
@@ -117,7 +115,7 @@ def test_is_currently_visible_requires_active_scanner(
         assert walkingpad.is_currently_visible() is False
         scanner_devices.assert_called_once_with(
             walkingpad._hass,  # noqa: SLF001
-            walkingpad.mac,
+            "AA:BB:CC:DD:EE:FF",
             connectable=True,
         )
 
@@ -141,3 +139,25 @@ async def test_connection_callback_tracks_link(walkingpad: WalkingPad) -> None:
     await walkingpad.disconnect()
     assert events == [True, False]
     assert not walkingpad.connected
+
+
+def test_bluetooth_lookups_use_uppercase_address(walkingpad: WalkingPad) -> None:
+    """The stored MAC is lowercase; Bluetooth lookups must use the uppercase form."""
+    assert walkingpad.mac == "aa:bb:cc:dd:ee:ff"
+    assert walkingpad.ble_address == "AA:BB:CC:DD:EE:FF"
+    with (
+        patch(
+            "custom_components.king_smith.walkingpad.bluetooth.async_scanner_devices_by_address",
+            return_value=[MagicMock()],
+        ),
+        patch(
+            "custom_components.king_smith.walkingpad.bluetooth.async_ble_device_from_address",
+            return_value=MagicMock(),
+        ) as ble_device_from_address,
+    ):
+        walkingpad._resolve_ble_device()  # noqa: SLF001
+        ble_device_from_address.assert_called_once_with(
+            walkingpad._hass,  # noqa: SLF001
+            "AA:BB:CC:DD:EE:FF",
+            connectable=True,
+        )
