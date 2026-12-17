@@ -63,7 +63,9 @@ class WalkingPadRuntimeData:
 WalkingPadConfigEntry: TypeAlias = ConfigEntry[WalkingPadRuntimeData]
 
 
-def _legacy_bool_from_restore(hass: HomeAssistant, entity_id: str | None) -> bool | None:
+def _legacy_bool_from_restore(
+    hass: HomeAssistant, entity_id: str | None
+) -> bool | None:
     """Read a legacy switch last-state, ignoring unavailable/unknown."""
     if not entity_id:
         return None
@@ -156,20 +158,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: WalkingPadConfigEntry) -
     """Set up walkingpad from a config entry."""
 
     address = entry.data.get(CONF_MAC)
+    ble_address = address.upper()
 
     # Only require a scanner at setup. The pad may be powered off / not advertising.
     if bluetooth.async_scanner_count(hass, connectable=True) < 1:
-        raise ConfigEntryNotReady(
-            "No bluetooth scanner detected. \
+        raise ConfigEntryNotReady("No bluetooth scanner detected. \
             Enable the bluetooth integration or ensure an esphome device \
-            is running as a bluetooth proxy"
-        )
+            is running as a bluetooth proxy")
 
     await async_migrate_connection_options(hass, entry)
     async_remove_legacy_connection_switches(hass, entry)
 
     ble_device = bluetooth.async_ble_device_from_address(
-        hass, address, connectable=True
+        hass, ble_address, connectable=True
     )
     if ble_device is None:
         _LOGGER.info(

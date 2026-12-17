@@ -66,9 +66,7 @@ class WalkingPad:
         """Register a callback invoked on unexpected BLE disconnect."""
         self._disconnect_callbacks.append(callback)
 
-    def register_connection_callback(
-        self, callback: Callable[[bool], None]
-    ) -> None:
+    def register_connection_callback(self, callback: Callable[[bool], None]) -> None:
         """Register a callback invoked when the live BLE connected flag changes."""
         self._connection_callbacks.append(callback)
 
@@ -92,9 +90,7 @@ class WalkingPad:
 
     def _on_ble_disconnected(self, _client) -> None:
         """Handle Bleak reporting that the GATT link dropped."""
-        was_connected = (
-            self._connection_status == WalkingPadConnectionStatus.CONNECTED
-        )
+        was_connected = self._connection_status == WalkingPadConnectionStatus.CONNECTED
         self._set_connection_status(WalkingPadConnectionStatus.NOT_CONNECTED)
         if self._ignore_disconnect_callback or not was_connected:
             return
@@ -133,7 +129,7 @@ class WalkingPad:
         last advertisement), which leads to long failed connect attempts.
         """
         scanner_devices = bluetooth.async_scanner_devices_by_address(
-            self._hass, self._address, connectable=True
+            self._hass, self.ble_address, connectable=True
         )
         return bool(scanner_devices)
 
@@ -144,7 +140,7 @@ class WalkingPad:
         if not self.is_currently_visible():
             return None
         ble_device = bluetooth.async_ble_device_from_address(
-            self._hass, self._address, connectable=True
+            self._hass, self.ble_address, connectable=True
         )
         if ble_device is not None:
             self._ble_device = ble_device
@@ -185,6 +181,11 @@ class WalkingPad:
     def mac(self) -> str:
         """Mac address."""
         return self._address
+
+    @property
+    def ble_address(self) -> str:
+        """Uppercase address, as Home Assistant's Bluetooth stack expects."""
+        return self._address.upper()
 
     @property
     def name(self) -> str:
